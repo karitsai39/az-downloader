@@ -3,101 +3,143 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>AZ Downloader</title>
+<title>AZ Downloader - Free Social Media Downloader</title>
+<script src="https://cdn.tailwindcss.com"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, -apple-system, sans-serif; background: #f7f7fb; min-height: 100dvh; padding: 16px; font-size: 16px; }
-  h1 { font-size: 24px; text-align: center; margin: 20px 0 6px; color: #1a1a2e; }
-  .tag { text-align: center; color: #666; font-size: 14px; margin-bottom: 20px; }
-  .box { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
-  input { width: 100%; padding: 14px; font-size: 16px; border: 1.5px solid #ddd; border-radius: 10px; outline: none; }
-  input:focus { border-color: #4f46e5; }
-  .paste { margin-top: 8px; background: #eef2ff; color: #4f46e5; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: 600; font-size: 15px; }
-  .row { display: flex; gap: 8px; margin-top: 12px; }
-  .row button { flex: 1; padding: 14px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; }
-  .fmt { background: #f0f0f5; color: #333; }
-  .fmt.active { background: #4f46e5; color: #fff; }
-  .go { margin-top: 12px; background: #16a34a; color: #fff; border: none; padding: 16px; width: 100%; border-radius: 12px; font-size: 17px; font-weight: 700; }
-  .go:disabled { opacity: .5; }
-  #preview { margin-top: 14px; display: none; }
-  #preview img { width: 100%; border-radius: 10px; }
-  #preview h3 { font-size: 15px; margin-top: 8px; color: #222; }
-  #status { text-align: center; margin-top: 12px; font-size: 14px; color: #555; min-height: 20px; }
-  .trust { margin-top: 20px; text-align: center; font-size: 12px; color: #888; line-height: 1.8; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f3f4f6; }
+  .glass-panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
 </style>
 </head>
-<body>
-  <h1>AZ Downloader</h1>
-  <p class="tag">Paste. Preview. Download.</p>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
 
-  <div class="box">
-    <input id="url" placeholder="Video link paste karo..." />
-    <button class="paste" onclick="pasteLink()">📋 Paste</button>
-
-    <div class="row">
-      <button class="fmt active" data-fmt="mp4" onclick="setFmt(this)">MP4 Video</button>
-      <button class="fmt" data-fmt="mp3" onclick="setFmt(this)">MP3 Audio</button>
-    </div>
-
-    <button class="go" id="go" onclick="start()">⬇ Download</button>
-
-    <div id="preview">
-      <img id="thumb" />
-      <h3 id="title"></h3>
-    </div>
-    <div id="status"></div>
+  <!-- Header -->
+  <div class="text-center mb-8">
+    <h1 class="text-4xl font-extrabold text-blue-600 tracking-tight mb-2">AZ Downloader</h1>
+    <p class="text-gray-500 text-sm">Download videos from Instagram, YouTube, TikTok & more.</p>
   </div>
 
-  <p class="trust">📱 Mobile-first · 🚫 No cookies · 🚫 No IP bans · ♾️ Unlimited</p>
+  <!-- Main Card -->
+  <div class="w-full max-w-md glass-panel rounded-2xl shadow-xl p-6 border border-gray-100">
+    
+    <!-- Input Box -->
+    <div class="relative">
+      <input id="url" type="text" placeholder="Paste your video link here..." 
+        class="w-full px-4 py-4 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-0 outline-none text-gray-700 text-sm transition-colors bg-gray-50">
+      <button onclick="pasteLink()" class="absolute right-3 top-3 bg-blue-100 text-blue-600 px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-blue-200 transition">
+        Paste
+      </button>
+    </div>
+
+    <!-- Format Toggle -->
+    <div class="flex gap-3 mt-4">
+      <button class="fmt-btn flex-1 py-3 rounded-xl font-semibold text-sm transition bg-blue-600 text-white shadow-md" data-fmt="mp4" onclick="setFmt(this)">MP4 Video</button>
+      <button class="fmt-btn flex-1 py-3 rounded-xl font-semibold text-sm transition bg-gray-100 text-gray-600 hover:bg-gray-200" data-fmt="mp3" onclick="setFmt(this)">MP3 Audio</button>
+    </div>
+
+    <!-- Download Button -->
+    <button id="go" onclick="start()" class="w-full mt-4 bg-green-500 hover:bg-green-600 text-white font-bold py-4 rounded-xl shadow-lg transition transform active:scale-95 flex justify-center items-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+      Download Now
+    </button>
+
+    <!-- Preview Area -->
+    <div id="preview" class="mt-6 hidden">
+      <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 flex items-center gap-4">
+        <img id="thumb" class="w-24 h-16 object-cover rounded-lg shadow-sm" />
+        <div class="flex-1 overflow-hidden">
+          <h3 id="title" class="text-sm font-semibold text-gray-800 line-clamp-2">Video Title</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Message -->
+    <div id="status" class="text-center text-sm text-gray-500 mt-4 min-h-[20px] font-medium"></div>
+  </div>
+
+  <!-- Trust Badges -->
+  <div class="mt-8 flex flex-wrap justify-center gap-4 text-xs font-medium text-gray-500">
+    <span class="flex items-center gap-1">🔒 No Cookies</span>
+    <span class="flex items-center gap-1">🛡️ No IP Bans</span>
+    <span class="flex items-center gap-1">♾️ Unlimited Requests</span>
+  </div>
 
 <script>
 let currentFmt = "mp4";
 
-function setFmt(b){ 
-  document.querySelectorAll('.fmt').forEach(x=>x.classList.remove('active')); 
-  b.classList.add('active'); 
-  currentFmt = b.dataset.fmt; 
+function setFmt(btn) {
+  document.querySelectorAll('.fmt-btn').forEach(b => {
+    b.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
+    b.classList.add('bg-gray-100', 'text-gray-600', 'hover:bg-gray-200');
+  });
+  btn.classList.remove('bg-gray-100', 'text-gray-600', 'hover:bg-gray-200');
+  btn.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+  currentFmt = btn.dataset.fmt;
 }
 
-async function pasteLink(){
-  try { 
-    const t = await navigator.clipboard.readText(); 
-    document.getElementById('url').value = t; 
-  } catch(e){ 
-    alert("Please paste manually (Clipboard permission denied)"); 
+async function pasteLink() {
+  try {
+    const text = await navigator.clipboard.readText();
+    document.getElementById('url').value = text;
+  } catch(e) { 
+    alert("Clipboard access denied. Please paste manually."); 
   }
 }
 
-async function start(){
+async function start() {
   const url = document.getElementById('url').value.trim();
   const status = document.getElementById('status');
-  if(!url){ status.textContent = "Pehle link paste karo"; return; }
-  document.getElementById('go').disabled = true;
-  status.textContent = "Link check ho raha hai...";
+  const btn = document.getElementById('go');
   
+  if (!url) { status.textContent = "Please paste a link first!"; return; }
+  
+  btn.disabled = true;
+  btn.innerHTML = "Processing...";
+  status.textContent = "Extracting video info...";
+  document.getElementById('preview').classList.add('hidden');
+
   try {
-    const r1 = await fetch("/api/info", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({url}) });
-    if(!r1.ok) throw new Error("Link galat hai ya private hai");
+    // Step 1: Get Info
+    const r1 = await fetch("/api/info", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url })
+    });
+    
+    if (!r1.ok) throw new Error("Invalid or private link.");
     const info = await r1.json();
     
-    document.getElementById('thumb').src = info.thumbnail || "";
-    document.getElementById('title').textContent = info.title || "";
-    document.getElementById('preview').style.display = "block";
-    status.textContent = "Download shuru ho raha hai... (Thoda time lagega)";
+    document.getElementById('thumb').src = info.thumbnail || "https://via.placeholder.com/150";
+    document.getElementById('title').textContent = info.title || "Unknown Title";
+    document.getElementById('preview').classList.remove('hidden');
     
-    const r2 = await fetch("/api/download", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({url, fmt: currentFmt}) });
-    if(!r2.ok) throw new Error("Download fail hua");
+    // Step 2: Get Direct Link (Unlimited Bandwidth trick)
+    status.textContent = "Generating direct download link...";
+    const r2 = await fetch("/api/download", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url, fmt: currentFmt })
+    });
     
-    const blob = await r2.blob();
+    if (!r2.ok) throw new Error("Could not generate direct link.");
+    const data = await r2.json();
+    
+    status.textContent = "✅ Download starting...";
+    
+    // Trigger Direct Download
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = data.direct_url;
+    a.target = "_blank"; // Opens direct server link
     a.download = "azdownloader." + currentFmt;
+    document.body.appendChild(a);
     a.click();
-    status.textContent = "✅ Download complete!";
-  } catch(e) { 
-    status.textContent = "❌ " + e.message; 
+    document.body.removeChild(a);
+
+  } catch(e) {
+    status.textContent = "❌ " + e.message;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = "Download Now";
   }
-  document.getElementById('go').disabled = false;
 }
 </script>
 </body>
