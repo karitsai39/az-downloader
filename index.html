@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>AZ Downloader</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f7f7fb; min-height: 100dvh; padding: 16px; font-size: 16px; }
+  h1 { font-size: 24px; text-align: center; margin: 20px 0 6px; color: #1a1a2e; }
+  .tag { text-align: center; color: #666; font-size: 14px; margin-bottom: 20px; }
+  .box { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+  input { width: 100%; padding: 14px; font-size: 16px; border: 1.5px solid #ddd; border-radius: 10px; outline: none; }
+  input:focus { border-color: #4f46e5; }
+  .paste { margin-top: 8px; background: #eef2ff; color: #4f46e5; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: 600; font-size: 15px; }
+  .row { display: flex; gap: 8px; margin-top: 12px; }
+  .row button { flex: 1; padding: 14px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; }
+  .fmt { background: #f0f0f5; color: #333; }
+  .fmt.active { background: #4f46e5; color: #fff; }
+  .go { margin-top: 12px; background: #16a34a; color: #fff; border: none; padding: 16px; width: 100%; border-radius: 12px; font-size: 17px; font-weight: 700; }
+  .go:disabled { opacity: .5; }
+  #preview { margin-top: 14px; display: none; }
+  #preview img { width: 100%; border-radius: 10px; }
+  #preview h3 { font-size: 15px; margin-top: 8px; color: #222; }
+  #status { text-align: center; margin-top: 12px; font-size: 14px; color: #555; min-height: 20px; }
+  .trust { margin-top: 20px; text-align: center; font-size: 12px; color: #888; line-height: 1.8; }
+</style>
+</head>
+<body>
+  <h1>AZ Downloader</h1>
+  <p class="tag">Paste. Preview. Download.</p>
+
+  <div class="box">
+    <input id="url" placeholder="Video link paste karo..." />
+    <button class="paste" onclick="pasteLink()">📋 Paste</button>
+
+    <div class="row">
+      <button class="fmt active" data-fmt="mp4" onclick="setFmt(this)">MP4 Video</button>
+      <button class="fmt" data-fmt="mp3" onclick="setFmt(this)">MP3 Audio</button>
+    </div>
+
+    <button class="go" id="go" onclick="start()">⬇ Download</button>
+
+    <div id="preview">
+      <img id="thumb" />
+      <h3 id="title"></h3>
+    </div>
+    <div id="status"></div>
+  </div>
+
+  <p class="trust">📱 Mobile-first · 🚫 No cookies · 🚫 No IP bans · ♾️ Unlimited</p>
+
+<script>
+let currentFmt = "mp4";
+
+function setFmt(b){ 
+  document.querySelectorAll('.fmt').forEach(x=>x.classList.remove('active')); 
+  b.classList.add('active'); 
+  currentFmt = b.dataset.fmt; 
+}
+
+async function pasteLink(){
+  try { 
+    const t = await navigator.clipboard.readText(); 
+    document.getElementById('url').value = t; 
+  } catch(e){ 
+    alert("Please paste manually (Clipboard permission denied)"); 
+  }
+}
+
+async function start(){
+  const url = document.getElementById('url').value.trim();
+  const status = document.getElementById('status');
+  if(!url){ status.textContent = "Pehle link paste karo"; return; }
+  document.getElementById('go').disabled = true;
+  status.textContent = "Link check ho raha hai...";
+  
+  try {
+    const r1 = await fetch("/api/info", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({url}) });
+    if(!r1.ok) throw new Error("Link galat hai ya private hai");
+    const info = await r1.json();
+    
+    document.getElementById('thumb').src = info.thumbnail || "";
+    document.getElementById('title').textContent = info.title || "";
+    document.getElementById('preview').style.display = "block";
+    status.textContent = "Download shuru ho raha hai... (Thoda time lagega)";
+    
+    const r2 = await fetch("/api/download", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({url, fmt: currentFmt}) });
+    if(!r2.ok) throw new Error("Download fail hua");
+    
+    const blob = await r2.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = "azdownloader." + currentFmt;
+    a.click();
+    status.textContent = "✅ Download complete!";
+  } catch(e) { 
+    status.textContent = "❌ " + e.message; 
+  }
+  document.getElementById('go').disabled = false;
+}
+</script>
+</body>
+</html>
