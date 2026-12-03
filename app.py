@@ -6,7 +6,6 @@ from pydantic import BaseModel
 import yt_dlp
 
 app = FastAPI()
-# No cookies, No IP tracking, Open CORS for unlimited access
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 class Req(BaseModel):
@@ -21,10 +20,20 @@ def read_index():
 @app.post("/api/info")
 def info(r: Req):
     url_match = re.search(r'https?://\S+', r.url)
-    if not url_match: raise HTTPException(400, "Valid link nahi mila")
+    if not url_match:
+        raise HTTPException(400, "Valid link nahi mila")
     try:
-        # cookiesfrombrowser is disabled, using no cookies
-        with yt_dlp.YoutubeDL({"quiet": True, "noplaylist": True, "skip_download": True, "cookiefile": None}) as y:
+        opts = {
+            "quiet": True,
+            "noplaylist": True,
+            "skip_download": True,
+            "extractor_args": {
+                "youtube": {
+                    "player_client": ["android", "web"],
+                }
+            }
+        }
+        with yt_dlp.YoutubeDL(opts) as y:
             d = y.extract_info(url_match.group(0), download=False)
         return {"title": d.get("title"), "thumbnail": d.get("thumbnail"), "platform": d.get("extractor_key")}
     except Exception as e:
@@ -33,26 +42,29 @@ def info(r: Req):
 @app.post("/api/download")
 def download(r: Req):
     url_match = re.search(r'https?://\S+', r.url)
-    if not url_match: raise HTTPException(400, "Valid link nahi mila")
+    if not url_match:
+        raise HTTPException(400, "Valid link nahi mila")
     
     fmt = "bestaudio[ext=m4a]/bestaudio/best" if r.fmt == "mp3" else "best[ext=mp4]/best"
-    
-    # No cookies used here as well
-    opts = {"quiet": True, "noplaylist": True, "format": fmt, "cookiefile": None}
+    opts = {
+        "quiet": True,
+        "noplaylist": True,
+        "format": fmt,
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["android", "web"],
+            }
+        }
+    }
     
     try:
         with yt_dlp.YoutubeDL(opts) as y:
-            # We DO NOT download the file. We only extract the direct URL.
-            # This saves Render's bandwidth (Unlimited Requests).
             data = y.extract_info(url_match.group(0), download=False)
-            
             direct_url = data.get('url')
             if not direct_url and 'formats' in data:
                 direct_url = data['formats'][-1]['url']
-                
             if not direct_url:
                 raise HTTPException(500, "Direct link nahi mil paya")
-                
             return {"direct_url": direct_url, "format": r.fmt}
     except Exception as e:
         raise HTTPException(500, str(e))
