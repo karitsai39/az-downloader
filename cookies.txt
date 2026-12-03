@@ -1,0 +1,9 @@
+
+opts = {
+    "quiet": True,
+    "noplaylist": True,
+    "format": fmt,
+    "cookiefile": "cookies.txt",  # Ye line add karein
+    "geo_bypass": True,           # Ye line add karein
+    "source_address": "0.0.0.0"   # Ye line add karein
+}
