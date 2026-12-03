@@ -12,16 +12,12 @@
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4">
 
-  <!-- Header -->
   <div class="text-center mb-8">
     <h1 class="text-4xl font-extrabold text-blue-600 tracking-tight mb-2">AZ Downloader</h1>
     <p class="text-gray-500 text-sm">Download videos from Instagram, YouTube, TikTok & more.</p>
   </div>
 
-  <!-- Main Card -->
   <div class="w-full max-w-md glass-panel rounded-2xl shadow-xl p-6 border border-gray-100">
-    
-    <!-- Input Box -->
     <div class="relative">
       <input id="url" type="text" placeholder="Paste your video link here..." 
         class="w-full px-4 py-4 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-0 outline-none text-gray-700 text-sm transition-colors bg-gray-50">
@@ -30,19 +26,16 @@
       </button>
     </div>
 
-    <!-- Format Toggle -->
     <div class="flex gap-3 mt-4">
       <button class="fmt-btn flex-1 py-3 rounded-xl font-semibold text-sm transition bg-blue-600 text-white shadow-md" data-fmt="mp4" onclick="setFmt(this)">MP4 Video</button>
       <button class="fmt-btn flex-1 py-3 rounded-xl font-semibold text-sm transition bg-gray-100 text-gray-600 hover:bg-gray-200" data-fmt="mp3" onclick="setFmt(this)">MP3 Audio</button>
     </div>
 
-    <!-- Download Button -->
     <button id="go" onclick="start()" class="w-full mt-4 bg-green-500 hover:bg-green-600 text-white font-bold py-4 rounded-xl shadow-lg transition transform active:scale-95 flex justify-center items-center gap-2">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
       Download Now
     </button>
 
-    <!-- Preview Area -->
     <div id="preview" class="mt-6 hidden">
       <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 flex items-center gap-4">
         <img id="thumb" class="w-24 h-16 object-cover rounded-lg shadow-sm" />
@@ -52,11 +45,9 @@
       </div>
     </div>
 
-    <!-- Status Message -->
     <div id="status" class="text-center text-sm text-gray-500 mt-4 min-h-[20px] font-medium"></div>
   </div>
 
-  <!-- Trust Badges -->
   <div class="mt-8 flex flex-wrap justify-center gap-4 text-xs font-medium text-gray-500">
     <span class="flex items-center gap-1">🔒 No Cookies</span>
     <span class="flex items-center gap-1">🛡️ No IP Bans</span>
@@ -98,7 +89,6 @@ async function start() {
   document.getElementById('preview').classList.add('hidden');
 
   try {
-    // Step 1: Get Info
     const r1 = await fetch("/api/info", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -112,7 +102,6 @@ async function start() {
     document.getElementById('title').textContent = info.title || "Unknown Title";
     document.getElementById('preview').classList.remove('hidden');
     
-    // Step 2: Get Direct Link (Unlimited Bandwidth trick)
     status.textContent = "Generating direct download link...";
     const r2 = await fetch("/api/download", {
       method: "POST",
@@ -125,10 +114,9 @@ async function start() {
     
     status.textContent = "✅ Download starting...";
     
-    // Trigger Direct Download
     const a = document.createElement('a');
     a.href = data.direct_url;
-    a.target = "_blank"; // Opens direct server link
+    a.target = "_blank";
     a.download = "azdownloader." + currentFmt;
     document.body.appendChild(a);
     a.click();
